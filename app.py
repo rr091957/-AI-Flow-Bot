@@ -43,4 +43,25 @@ else:
 
 st.header("Trade History")
 st.write("No trades yet.")
-st.caption("All figures are demonstration data.")
+st.caption("All figures are demonstration data.") 
+import streamlit as st
+from alpaca.trading.client import TradingClient
+
+try:
+    api_key = st.secrets["ALPACA_API_KEY"]
+    secret_key = st.secrets["ALPACA_SECRET_KEY"]
+
+    trading_client = TradingClient(
+        api_key,
+        secret_key,
+        paper=True
+    )
+
+    account = trading_client.get_account()
+
+    st.success("Alpaca Paper Trading Connected!")
+    st.write("Account status:", account.status)
+    st.write("Buying power:", account.buying_power)
+
+except Exception as e:
+    st.error(f"Connection error: {e}")
