@@ -1,5 +1,6 @@
 import streamlit as st
-
+from alpaca.data.historical import StockHistoricalDataClient
+from alpaca.data.requests import StockLatestQuoteRequest
 st.set_page_config(
     page_title="AI FLOW BOT",
     page_icon="🤖",
