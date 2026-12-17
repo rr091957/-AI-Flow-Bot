@@ -131,3 +131,50 @@ st.caption(
     "FLOW BOT is currently an experimental analysis dashboard. "
     "It does not place trades."
 )
+
+st.divider()
+st.header("🧪 Strategy Backtest")
+
+st.write("Testing the 10-day and 20-day moving average strategy.")
+
+if st.button("Run Backtest"):
+    try:
+        prices = close.dropna()
+
+        fast_average = prices.rolling(10).mean()
+        slow_average = prices.rolling(20).mean()
+
+        signals = (fast_average > slow_average).astype(int)
+
+        daily_returns = prices.pct_change()
+
+        strategy_returns = signals.shift(1) * daily_returns
+
+        strategy_returns = strategy_returns.dropna()
+
+        total_return = (
+            (1 + strategy_returns).prod() - 1
+        ) * 100
+
+        buy_hold_return = (
+            (prices.iloc[-1] / prices.iloc[0]) - 1
+        ) * 100
+
+        st.metric(
+            "Strategy Historical Return",
+            f"{total_return:.2f}%"
+        )
+
+        st.metric(
+            "Buy and Hold Return",
+            f"{buy_hold_return:.2f}%"
+        )
+
+        st.caption(
+            "Historical simulation only. Results exclude fees, "
+            "slippage, taxes, and options pricing. Past performance "
+            "does not predict future results."
+        )
+
+    except Exception as e:
+        st.error(f"Backtest error: {e}")
