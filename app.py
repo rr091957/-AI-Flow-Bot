@@ -65,3 +65,31 @@ try:
 
 except Exception as e:
     st.error(f"Connection error: {e}")
+    from alpaca.data.historical import StockHistoricalDataClient
+from alpaca.data.requests import StockLatestQuoteRequest
+
+st.subheader("📈 Live Market Data")
+
+try:
+    data_client = StockHistoricalDataClient(
+        st.secrets["ALPACA_API_KEY"],
+        st.secrets["ALPACA_SECRET_KEY"]
+    )
+
+    symbol = st.selectbox(
+        "Choose a stock",
+        ["AAPL", "TSLA", "NVDA", "MSFT", "AMZN"]
+    )
+
+    request = StockLatestQuoteRequest(
+        symbol_or_symbols=symbol
+    )
+
+    quotes = data_client.get_stock_latest_quote(request)
+    quote = quotes[symbol]
+
+    st.metric("Bid Price", f"${quote.bid_price:.2f}")
+    st.metric("Ask Price", f"${quote.ask_price:.2f}")
+
+except Exception as e:
+    st.error(f"Market data error: {e}")
